@@ -421,7 +421,13 @@ const FAQ=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const play=v=>{if(reduce)return;if(!v.src&&v.dataset.src)v.src=v.dataset.src;v.play().catch(()=>{})};
+const play=v=>{if(reduce)return;if(!v.src&&v.dataset.src){v.preload='auto';v.src=v.dataset.src}v.dataset.want=1;v.play().catch(()=>{})};
+/* keep wanted previews moving: retry any that stall on a slow network */
+const _pause=HTMLMediaElement.prototype.pause;HTMLMediaElement.prototype.pause=function(){if(this.dataset)delete this.dataset.want;return _pause.call(this)};
+setInterval(()=>{document.querySelectorAll('video[data-want]').forEach(v=>{const t=v.currentTime;if(v._t===t){v._n=(v._n||0)+1;if(v._n>=3){v._n=0;const c=t;v.load();v.addEventListener('loadedmetadata',()=>{try{v.currentTime=c}catch(e){}},{once:true})}v.play().catch(()=>{})}else v._n=0;v._t=t})},1500);
+/* fetch previews a little before they scroll in */
+const ioWarm=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target;if(!v.src&&v.dataset.src){v.preload='auto';v.src=v.dataset.src}ioWarm.unobserve(v)}}),{rootMargin:'60% 0px'});
+addEventListener('DOMContentLoaded',()=>document.querySelectorAll('video[data-src]').forEach(v=>{if(!v.closest('#layers'))ioWarm.observe(v)}));
 
 /* clock + dock */
 const pad=n=>String(n).padStart(2,'0'),t0=performance.now();
@@ -458,13 +464,13 @@ const load=i=>{const v=vids[i];if(v&&!v.src){v.src=v.dataset.src;v.preload='auto
 $('dots').innerHTML=REELS.map(()=>'<i></i>').join('');
 const setReel=i=>{if(i===ri)return;ri=i;const r=REELS[i];
  lys.forEach((l,k)=>l.classList.toggle('on',k===i));
- vids.forEach((v,k)=>{if(k===i){load(k);if(!reduce){v.currentTime=0;v.play().catch(()=>{})}}else setTimeout(()=>{if(ri!==k)v.pause()},700)});
+ vids.forEach((v,k)=>{if(k===i){load(k);if(!reduce){v.currentTime=0;v.dataset.want=1;v.play().catch(()=>{})}}else setTimeout(()=>{if(ri!==k)v.pause()},700)});
  load(i+1);load(i-1);
  $('cap').classList.add('sw');setTimeout(()=>{$('pc').textContent=r.cl;$('pt').textContent=r.t;$('cap').classList.remove('sw')},300);
  $('rn').textContent=`${i+1} of ${REELS.length}`;[...$('dots').children].forEach((d,k)=>d.className=k===i?'on':'')};
 let tk=0;const onScroll=()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const r=sec.getBoundingClientRect(),span=sec.offsetHeight-innerHeight;const p=Math.min(.999,Math.max(0,-r.top/span));setReel(Math.floor(p*REELS.length))})};
 addEventListener('scroll',onScroll,{passive:true});setReel(0);
-const ioPre=new IntersectionObserver(es=>{if(es[0].isIntersecting){REELS.forEach((_,k)=>load(k));ioPre.disconnect()}},{rootMargin:'100% 0px'});ioPre.observe(sec);
+const ioPre=new IntersectionObserver(es=>{if(es[0].isIntersecting){load(0);load(1);ioPre.disconnect()}},{rootMargin:'100% 0px'});ioPre.observe(sec);
 setInterval(()=>{if(reduce||ri<0)return;const v=vids[ri],r=sec.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0&&v.paused){v.play().catch(()=>{})}},1200);
 $('phone').onclick=()=>openLB(REELS[ri],true);$('phone').onkeydown=e=>{if(e.key==='Enter')$('phone').click()};
 
