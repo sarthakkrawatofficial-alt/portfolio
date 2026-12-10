@@ -516,11 +516,12 @@ const rv=document.querySelector('.rv');
 const fill=()=>{const t=TST[ti];$('rq').innerHTML=`<b>${esc(t[3])}</b>${esc(t[4])}`;$('ri').src=`a/t-${t[2]}.jpg`;$('rname').textContent=t[0];$('rco').textContent=t[1];$('rc').textContent=`${ti+1} of ${TST.length}`;[...$('av').children].forEach((im,k)=>im.className=k===ti?'on':'')};
 const showT=(i,first)=>{ti=(i+TST.length)%TST.length;if(first||reduce){fill();return}rv.classList.add('fade');setTimeout(()=>{fill();rv.classList.remove('fade')},450)};
 let auto=null,inView=false,hold=false;
-const arm=()=>{clearInterval(auto);auto=null;if(!reduce&&inView&&!hold)auto=setInterval(()=>showT(ti+1),6500)};
+const arm=()=>{clearInterval(auto);auto=null;if(inView&&!hold)auto=setInterval(()=>showT(ti+1),6500)};
 const manual=i=>{showT(i);arm()};
 $('rp').onclick=()=>manual(ti-1);$('rnx').onclick=()=>manual(ti+1);$('av').onclick=e=>{const im=e.target.closest('img');if(im)manual(+im.dataset.i)};
-rv.addEventListener('mouseenter',()=>{hold=true;arm()});rv.addEventListener('mouseleave',()=>{hold=false;arm()});
-rv.addEventListener('focusin',()=>{hold=true;arm()});rv.addEventListener('focusout',()=>{hold=false;arm()});
+/* pause on mouse hover only; touch taps never freeze the rotation */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){rv.addEventListener('mouseenter',()=>{hold=true;arm()});rv.addEventListener('mouseleave',()=>{hold=false;arm()})}
+let sx=null;rv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});rv.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>40)manual(ti+(d<0?1:-1))},{passive:true});
 const ioT=new IntersectionObserver(es=>{inView=es[0].isIntersecting;arm()},{threshold:.3});ioT.observe(rv);
 showT(0,true);
 
