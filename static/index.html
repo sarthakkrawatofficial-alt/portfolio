@@ -278,6 +278,27 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
  .grid div span{display:none}.rec{top:76px}
 }
 @media(prefers-reduced-motion:reduce){.hc .pl::after{animation:none}}
+/* showreel: the whole frame grows from the centre to full screen, its top edge pushes the headline out */
+.show{position:relative;height:220svh}
+.show .pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.show .line{position:absolute;left:0;right:0;top:0;margin:0;padding-inline:16px;text-align:center;will-change:transform}
+.show .line span{display:inline}
+.show .fr{position:absolute;left:0;top:0;overflow:hidden;background:#141416;transform-origin:0 0;will-change:transform;cursor:pointer}
+.show .fr>*{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.show .fr>.full{background:#000;z-index:1}
+.show .go{position:absolute;left:0;top:0;z-index:3;margin:-40px 0 0;padding:0;border:0;border-radius:999px;background:none;color:#fff;font:500 21px/1 var(--f);letter-spacing:-.02em;white-space:nowrap;cursor:pointer;pointer-events:none}
+.show .go .in{display:flex;align-items:center;gap:16px;height:80px;padding:0 34px 0 30px;border-radius:999px;background:var(--blue)}
+.show .go .tri{border-left:17px solid #fff;border-block:10.5px solid transparent;margin:0}
+.show .go .in{transform:scale(0);opacity:0;transition:transform .42s cubic-bezier(.34,1.5,.64,1),opacity .18s}
+.show .go.see,.show .go:focus-visible{pointer-events:auto}
+.show .go.see .in,.show .go:focus-visible .in{transform:none;opacity:1}
+.show .go.see:active .in{transform:scale(.95)}
+.show .off{position:absolute;z-index:4;left:50%;top:12px;width:44px;height:44px;margin-left:-22px;border:0;border-radius:50%;background:rgba(20,20,22,.82);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:none}
+.show.on .off{display:block}.show.on .go{visibility:hidden}
+.nav{transition:opacity .3s}.nav.away{opacity:0;pointer-events:none}
+@media(hover:hover) and (pointer:fine){.show:not(.on) .fr.hide,.show:not(.on) .go{cursor:none}}
+@media(max-width:900px){.show{height:180svh}.show .go{margin-top:0;font-size:18px}.show .go .in{height:64px;padding:0 28px 0 24px}.show .go .tri{border-left-width:14px;border-block-width:8.5px}.show .line span{display:block}}
+@media(prefers-reduced-motion:reduce){.show{height:100svh}}
 </style>
 </head>
 <body>
@@ -303,6 +324,15 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
   <p><b>Motion and edit</b> for SaaS products and brands, <b>long-form and short-form</b>, cut so the product is <b>understood in one watch</b>.</p>
  </div>
  <h1 class="word" aria-label="Sarthak">Sarthak</h1>
+</section>
+
+<section class="show" id="showreel" data-y="fQ8ORKNm2pM">
+ <div class="pin">
+  <h2 class="two line">Everything I do, <span>in 59 seconds</span></h2>
+  <div class="fr"><video id="srl" muted loop playsinline preload="none" data-src="a/sreel-loop.mp4" poster="a/sreel-loop.jpg"></video></div>
+  <button class="go"><span class="in"><span class="tri"></span>Play with sound</span></button>
+  <button class="off" aria-label="Close the showreel">×</button>
+ </div>
 </section>
 
 <section class="for">
@@ -560,7 +590,49 @@ const openLB=(w,port)=>{$('lbc').className='lb'+(port?' port':'');
  lb.showModal()};
 lb.addEventListener('close',()=>{$('lbc').innerHTML=''});
 $('lbx').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
-$('heroReel').onclick=()=>openLB({t:'Showreel 2026',cl:'Sarthak Rawat',r:'',f:'showreel',y:'fQ8ORKNm2pM',d:'SaaS product films, brand films and reels.'},false);
+/* showreel section */
+{
+ const sec=$('showreel'),pin=sec.querySelector('.pin'),line=sec.querySelector('.line'),fr=sec.querySelector('.fr'),go=sec.querySelector('.go'),off=sec.querySelector('.off'),loop=$('srl'),nav=document.querySelector('.nav');
+ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+ let W,H,fw,fh,s0,lh,endTop,fills,top,run,p=-1,raf=0,live=false,full=null,playY=0,armed=false,mx=null,my=null,gx=null,gy=null,gw=0,dt=16,last=0;
+ const size=()=>{W=pin.clientWidth;H=pin.clientHeight;fw=Math.min(W,H*16/9);fh=fw*9/16;s0=(W>900?.45:.7)*W/fw;lh=line.offsetHeight;endTop=(H-fh)/2;fills=endTop<H*.16;
+  top=sec.getBoundingClientRect().top+scrollY;run=sec.offsetHeight-H;gw=go.offsetWidth;fr.style.width=fw+'px';fr.style.height=fh+'px';if(live)want()};
+ const target=()=>reduce?.2:run>0?cl((scrollY-top)/run):0;
+ const draw=()=>{
+  const t=cl((p-.2)/.5),g=t*t*(3-2*t),k=mix(s0,1,g),w=fw*k,h=fh*k,gap=W>900?36:26;
+  const x=(W-w)/2,y=(H-h)/2+mix((lh+gap)/2,0,g);
+  fr.style.transform=`translate(${x}px,${y}px) scale(${k})`;fr.style.borderRadius=(W>900?20:14)*(1-g)/k+'px';
+  /* the frame's top edge carries the headline up and off */
+  const ly=y-gap-lh-(fills?g*g*Math.max(0,endTop-gap+12):0);line.style.transform=`translateY(${ly}px)`;
+  nav.classList.toggle('away',!!full||(fills&&ly<74&&scrollY>top&&scrollY<top+run+H*.35)); /* the menu clears out before the headline reaches it */
+  const over=fine&&mx!=null&&mx>x&&mx<x+w&&my>y&&my<y+h,see=!full&&(fine?over||g>.92:true);
+  let bx=W/2,by=fine?H/2:y+h+28;if(fine&&over){bx=mx;by=my}
+  if(gx==null||!go.classList.contains('see')||!fine){gx=bx;gy=by}else{const q=1-Math.exp(-dt/75);gx+=(bx-gx)*q;gy+=(by-gy)*q}
+  gx=cl(gx,gw/2+12,W-gw/2-12);
+  go.style.transform=`translate(${gx-gw/2}px,${gy}px)`;go.classList.toggle('see',see);fr.classList.toggle('hide',see&&over);
+  return Math.abs(bx-gx)+Math.abs(by-gy)>.4};
+ const step=n=>{raf=0;dt=last?Math.min(120,n-last):16;last=n;const t=target();if(p<0)p=t;const d=t-p;p=Math.abs(d)<.0006||reduce?t:p+d*(1-Math.exp(-dt/95));const moving=draw();if(live&&(p!==t||moving))raf=requestAnimationFrame(step);else last=0};
+ const want=()=>{if(!raf)raf=requestAnimationFrame(step)};
+ const stop=()=>{if(!full)return;full.remove();full=null;armed=false;sec.classList.remove('on');if(live)play(loop);want()};
+ const start=()=>{if(full)return;const f=sec.dataset.file;
+  if(f){full=document.createElement('video');full.src=f;full.controls=true;full.playsInline=true;full.autoplay=true;full.onended=stop}
+  else{full=document.createElement('iframe');full.src=`https://www.youtube-nocookie.com/embed/${sec.dataset.y}?autoplay=1&rel=0&playsinline=1&enablejsapi=1`;full.title='Showreel';full.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';full.allowFullscreen=true;full.onload=()=>full&&full.contentWindow.postMessage('{"event":"listening"}','*')}
+  full.className='full';fr.append(full);sec.classList.add('on');loop.pause();playY=scrollY;armed=true;off.focus({preventScroll:true});if(f)full.play().catch(()=>{});want()};
+ /* glide to the full-screen part first, then play in the same frame */
+ const open=()=>{const to=reduce?top:top+run*.86,from=scrollY,far=Math.abs(to-from);if(far<H*.12||(p>.72&&live)){start();return}
+  const T=cl(far/H*620,500,1300),t0=performance.now();const f=n=>{const t=cl((n-t0)/T),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;scrollTo({top:from+(to-from)*e,behavior:'instant'});if(t<1)requestAnimationFrame(f);else start()};requestAnimationFrame(f)};
+ addEventListener('scroll',()=>{if(full&&armed&&Math.abs(scrollY-playY)>H*.12)stop();if(live)want()},{passive:true});
+ addEventListener('resize',size);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&full){stop();go.focus({preventScroll:true})}});
+ addEventListener('message',e=>{if(full&&full.tagName==='IFRAME'&&e.source===full.contentWindow){try{const d=JSON.parse(e.data);if(d.info&&d.info.playerState===0||d.event==='onStateChange'&&d.info===0)stop()}catch(x){}}});
+ /* a click inside the YouTube frame takes the keyboard; hand it back so Esc still closes */
+ addEventListener('blur',()=>setTimeout(()=>{if(full&&document.activeElement===full)off.focus({preventScroll:true})},350));
+ pin.addEventListener('mousemove',e=>{const b=pin.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;want()});
+ pin.addEventListener('mouseleave',()=>{mx=my=null;want()});
+ fr.addEventListener('click',()=>{if(!full)open()});go.onclick=open;off.onclick=stop;$('heroReel').onclick=open;
+ new IntersectionObserver(es=>{live=es[0].isIntersecting;if(live){size();if(!full)play(loop);want()}else{stop();loop.pause();nav.classList.remove('away')}},{rootMargin:'10% 0px'}).observe(sec);
+ size();p=target();draw();document.fonts&&document.fonts.ready.then(()=>{size();draw()});
+}
 }
 </script>
 </body>
