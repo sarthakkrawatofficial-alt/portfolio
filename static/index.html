@@ -366,7 +366,7 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
 #films{position:relative}
 .proj .foot .pill{min-height:44px;padding:0 22px;font-size:15px}
 .proj .foot span:last-child::before{content:none}
-.duo{position:sticky;top:0;height:100svh;display:flex;gap:2px;background:var(--bg);overflow:hidden}
+.duo{position:relative;height:100svh;display:flex;gap:2px;background:var(--bg);overflow:hidden}
 .hf{position:relative;flex:1 1 0;overflow:hidden;isolation:isolate;cursor:pointer;display:grid;align-items:center;transition:flex-grow .8s var(--snap)}
 .hf .bg{position:absolute;inset:-8%;width:116%;height:116%;max-width:none;object-fit:cover;filter:blur(38px) saturate(1.1) brightness(.5);z-index:-1}
 .hf .in{padding:56px clamp(20px,3vw,48px) 0}
@@ -376,11 +376,12 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
 .hf h3,.cf h3{font-weight:400;font-size:clamp(28px,3.2vw,48px);letter-spacing:-.045em;line-height:1.05;margin-top:24px}
 .hf p,.cf p{margin-top:10px;font-size:17px;line-height:1.42;color:#D2D1CD;max-width:27em;min-height:4.3em}
 @media(hover:hover) and (min-width:901px){.hf:hover{flex-grow:1.42}}
-.cine{position:relative;z-index:1;background:#000;cursor:pointer;padding-bottom:44px}
-.cine .sc{aspect-ratio:2/1;max-height:76svh;width:100%}.cine .sc>*{object-position:50% 82%}
-.cine .cr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(20px,4vw,64px);align-items:end;padding-top:24px}
-.cine h3{font-weight:400;font-size:clamp(40px,6vw,92px);letter-spacing:-.055em;line-height:.95}
-.cine p{font-size:18px;line-height:1.4;max-width:24em;color:#D2D1CD}.cine span{font-size:16px;color:var(--dim)}
+.cine{position:relative;z-index:1;background:#000;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;padding-block:clamp(36px,8svh,84px)}
+/* the whole 16:9 frame, sized to fit the screen in both directions, never cropped */
+.cine .sc{aspect-ratio:16/9;width:min(66vw,calc((100svh - 150px)*16/9))}
+.cine .cr{display:grid;gap:18px;padding-left:clamp(24px,3vw,52px)}
+.cine h3{font-weight:400;font-size:clamp(40px,5vw,84px);letter-spacing:-.055em;line-height:.95}
+.cine p{font-size:18px;line-height:1.4;max-width:22em;color:#D2D1CD}.cine span{font-size:16px;color:var(--dim)}
 .conc{position:relative;z-index:1;background:var(--bg);padding-block:clamp(90px,10vw,150px) 40px}
 .cfs{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(16px,2.4vw,36px);margin-top:48px;align-items:start}
 .cf{cursor:pointer}.cf .th{aspect-ratio:16/9}.cf+.cf{margin-top:clamp(40px,9vw,140px)}
@@ -402,7 +403,7 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
  .proj .foot{grid-template-columns:1fr auto}.proj .foot>span:last-child{display:none}
  .duo{position:relative;height:auto;flex-direction:column}
  .hf{flex:none}.hf .in{padding:44px 16px 40px}.hf p{min-height:0}
- .cine .sc{aspect-ratio:16/9}.cine .cr{grid-template-columns:minmax(0,1fr);gap:10px}
+ .cine{grid-template-columns:minmax(0,1fr);padding-block:0 44px}.cine .sc{width:100%}.cine .cr{gap:10px;padding-left:16px;padding-top:24px}
  .cfs,.ptk{grid-template-columns:minmax(0,1fr)}.cf+.cf{margin-top:20px;margin-left:16%}
  .ptk{gap:36px}.ph1{height:auto;aspect-ratio:16/9}.pline{display:none}
 }
